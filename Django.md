@@ -90,7 +90,51 @@ This is also where we connect to the database and configure OAuth.
 
 ## Forms
 
-There are actually multiple ways to handle forms in Django, but we use ModelForms. These are essentially forms which are assigned to a specific model. 
+There are actually multiple ways to handle forms in Django, but we use ModelForms. These are essentially forms which are assigned to a specific model.
+All we have to do is pass the model to use and the fields to take from that model in order to create a form.
+```python
+class ScoutingForm(forms.ModelForm):
+    class Meta:
+        model = Report
+        fields = [
+            'scouter', 
+            'team',
+            'match',
+            'onePointMadeTele',
+            'onePointMissedTele',
+            'twoPointMadeTele',
+            'twoPointMissedTele',
+            'onePointMadeAuto',
+            'onePointMissedAuto',
+            'twoPointMadeAuto',
+            'twoPointMissedAuto',
+            'wheelTurn',
+            'wheelColor',
+            'climb',
+            'park',
+            'climbAssist',
+            'balanceResponsibility',
+            'initiationLine', 
+            'timeOnDefense',
+            'bot1Defense',
+            'bot2Defense',
+            'bot3Defense',
+            'timeInoperable',
+            'notes',
+            'estimate3pt',
+            'mechanicalIssues',
+            'connectionIssues',
+            ]
+    def __init__(self, *args, **kwargs):
+        super(ScoutingForm, self).__init__(*args, **kwargs)
+        #eventObject = Event.objects.filter(name = "gagr2019")
+        currentEvent = CurrentScouting.objects.filter(pk = 1).values_list('event_id')
+        self.fields['match'].queryset = Match.objects.filter(event_id = currentEvent[0]).order_by('number')
+```
+We use the `__init__()` method to filter the dropdown box that gets put on the form.\
+We want to filter by event, and so we use a queryset to only get matches which are under the current event.\
+
+We also use the `.order_by()` method to sort the matches by number. 
 
 ## Views
 
